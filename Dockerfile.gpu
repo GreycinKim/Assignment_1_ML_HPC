@@ -1,0 +1,19 @@
+# PyTorch with CUDA already included
+FROM pytorch/pytorch:2.4.0-cuda12.1-cudnn9-runtime
+
+# Nice defaults
+ENV PYTHONUNBUFFERED=1 \
+    OMP_NUM_THREADS=2 \
+    MKL_NUM_THREADS=2
+
+WORKDIR /app
+
+# Install deps (no torch)
+COPY requirements.cuda.txt /app/requirements.cuda.txt
+RUN pip install --no-cache-dir -r requirements.cuda.txt
+
+# Copy your code
+COPY . /app
+
+# Print CUDA info, then run your tests
+CMD ["bash","-lc","python - <<'PY'\nimport torch as t\nprint('CUDA available:', t.cuda.is_available())\nprint('Device:', t.cuda.get_device_name(0) if t.cuda.is_available() else 'CPU')\nimport evaluate_models as E\nE.run_tests('data/GasProperties.csv')\nPY"]

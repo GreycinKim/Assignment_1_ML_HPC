@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: gas-quality-gpu
+  namespace: csuf-titans
+spec:
+  restartPolicy: Never
+  containers:
+  - name: app
+    image: docker.io/greycinkim/gas-quality:cuda
+    imagePullPolicy: Always
+    env:
+      - name: OMP_NUM_THREADS
+        value: "2"
+      - name: MKL_NUM_THREADS
+        value: "2"
+      - name: MLP_EPOCHS
+        value: "120"   # you can bump this later if you want
+    resources:
+      requests:
+        cpu: "1"
+        memory: "4Gi"
+        nvidia.com/gpu: "1"
+      limits:
+        cpu: "2"
+        memory: "8Gi"
+        nvidia.com/gpu: "1"
